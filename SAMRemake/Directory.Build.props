@@ -1,0 +1,7 @@
+<Project>
+  <!-- Keep build output on a short path: this folder's own path is long enough to hit Windows' 260-char limit. -->
+  <PropertyGroup>
+    <BaseOutputPath>C:\sam-src\build\bin\</BaseOutputPath>
+    <BaseIntermediateOutputPath>C:\sam-src\build\obj\</BaseIntermediateOutputPath>
+  </PropertyGroup>
+</Project>
