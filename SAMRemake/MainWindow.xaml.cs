@@ -21,6 +21,7 @@ namespace SAMRemake
     public partial class MainWindow : Window
     {
         private readonly SteamLibrary _library = new();
+        private readonly UpdateService _updates = new();
         private readonly DispatcherTimer _callbackTimer;
         private readonly DispatcherTimer _toastTimer;
         private readonly List<GameItem> _games = new();
@@ -58,6 +59,9 @@ namespace SAMRemake
                     game.Name = name;
                 }
             };
+
+            var version = typeof(MainWindow).Assembly.GetName().Version;
+            VersionLabel.Text = $"v{version.Major}.{version.Minor}.{version.Build}";
 
             SourceInitialized += (_, _) => ApplyDarkTitleBar();
             Loaded += async (_, _) => await StartAsync();
@@ -110,7 +114,59 @@ namespace SAMRemake
                 StartupOverlay.Visibility = Visibility.Collapsed;
             }
             GameSearch.Focus();
+            _ = CheckForUpdateAsync();
         }
+
+        // ───────────────────────── Updates ─────────────────────────
+
+        private bool _updateChecked;
+
+        private async Task CheckForUpdateAsync()
+        {
+            if (_updateChecked || _updates.IsInstalled == false)
+            {
+                return;
+            }
+            _updateChecked = true;
+
+            var version = await _updates.CheckAndDownloadAsync();
+            if (version == null)
+            {
+                return;
+            }
+
+            UpdateTitle.Text = $"Version {version} is ready";
+            UpdateBanner.Visibility = Visibility.Visible;
+            if (Animate)
+            {
+                UpdateBanner.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(260)));
+            }
+        }
+
+        private async void OnRestartToUpdate(object sender, RoutedEventArgs e)
+        {
+            if (PendingCount > 0)
+            {
+                var restart = await ConfirmAsync(
+                    "Restart without saving?",
+                    $"You have {Plural(PendingCount, "unsaved change")} in {_currentGame?.Name}. Restarting throws them away.",
+                    "Restart without saving",
+                    "Keep editing");
+                if (restart == false)
+                {
+                    return;
+                }
+            }
+
+            UpdateButton.IsEnabled = false;
+            _restartingForUpdate = true;
+            _callbackTimer.Stop();
+            CloseSession();
+            _library.Dispose();
+            _updates.RestartIntoUpdate();
+        }
+
+        private bool _restartingForUpdate;
 
         private async void OnStartupRetry(object sender, RoutedEventArgs e) => await StartAsync();
 
@@ -876,6 +932,10 @@ namespace SAMRemake
             _callbackTimer.Stop();
             CloseSession();
             _library.Dispose();
+            if (_restartingForUpdate == false)
+            {
+                _updates.ApplyOnExit();
+            }
             base.OnClosed(e);
         }
 

@@ -19,6 +19,10 @@ namespace SAMRemake
                 return Worker.WorkerHost.Run(appId);
             }
 
+            // Handles the installer's install/update/uninstall hooks (those runs exit here)
+            // and applies an update that was downloaded last session. Workers skip this on purpose.
+            Velopack.VelopackApp.Build().Run();
+
             var steamPath = SAM.API.Steam.GetInstallPath();
             if (string.IsNullOrEmpty(steamPath) == false &&
                 string.Equals(

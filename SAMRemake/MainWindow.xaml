@@ -161,7 +161,11 @@
                 </Grid.RowDefinitions>
 
                 <StackPanel Margin="20,22,20,16">
-                    <TextBlock Text="Achievement Manager" FontFamily="{StaticResource Display}" FontSize="19" FontWeight="SemiBold" />
+                    <DockPanel>
+                        <TextBlock x:Name="VersionLabel" DockPanel.Dock="Right" VerticalAlignment="Bottom" Margin="8,0,0,2"
+                                   FontSize="11" Foreground="{StaticResource Faint}" />
+                        <TextBlock Text="Achievement Manager" FontFamily="{StaticResource Display}" FontSize="19" FontWeight="SemiBold" />
+                    </DockPanel>
                     <TextBlock x:Name="LibraryCount" Text="Your library" FontSize="12" Foreground="{StaticResource Faint}" Margin="0,3,0,0" />
                 </StackPanel>
 
@@ -186,6 +190,22 @@
 
                 <Border Grid.Row="4" BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0" Padding="16,12,16,16">
                     <StackPanel>
+                        <Border x:Name="UpdateBanner" Background="{StaticResource Raised}" CornerRadius="6" Padding="12,10"
+                                Margin="0,0,0,12" Visibility="Collapsed">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock x:Name="UpdateTitle" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource Brass}" />
+                                    <TextBlock Text="Installs when you restart or close." FontSize="11.5"
+                                               Foreground="{StaticResource Muted}" Margin="0,2,0,0" />
+                                </StackPanel>
+                                <Button x:Name="UpdateButton" Grid.Column="1" Style="{StaticResource QuietButton}" Content="Restart"
+                                        Margin="10,0,0,0" Click="OnRestartToUpdate" AutomationProperties.Name="Restart to update" />
+                            </Grid>
+                        </Border>
                         <TextBlock x:Name="LibraryStatus" FontSize="12" Foreground="{StaticResource Muted}" TextWrapping="Wrap"
                                    Margin="2,0,0,10" Visibility="Collapsed" />
                         <Grid>

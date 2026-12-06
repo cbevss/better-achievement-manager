@@ -3,8 +3,19 @@
 A one-window remake of [Steam Achievement Manager 7.0.41](https://github.com/gibbed/SteamAchievementManager)
 by gibbed. It does the same things with a redesigned interface.
 
-**Run it:** build `AchievementManager.exe` (see Building below). It's a single file with no installer, and .NET is bundled inside.
-Steam must be running and signed in. Don't put it in the Steam folder.
+## Install
+Download `BetterAchievementManager-win-Setup.exe` from the [latest release](https://github.com/cbevss/better-achievement-manager/releases/latest)
+and run it. It installs for your Windows account only, so it doesn't ask for admin rights, and it adds a Start menu shortcut.
+.NET is bundled inside. To uninstall, use Settings → Apps.
+
+If you'd rather not install, `BetterAchievementManager-win-Portable.zip` runs from any folder. Don't put it in the Steam folder.
+
+Steam must be running and signed in.
+
+### Updates
+Each time the installed app starts, it checks GitHub for a new release and downloads it in the background.
+When the update is ready, a note appears at the bottom of the library. Select **Restart** to update now. If you keep working,
+the update installs when you close the app.
 
 ## What it does (same as the original)
 - Lists the games you own that have achievements, using SAM's game list and Steam's ownership check.
@@ -37,6 +48,26 @@ dotnet publish -c Release -r win-x86 --self-contained true -p:PublishSingleFile=
 ```
 
 Build output goes to `C:\sam-src\build`. `SAMRemake/Directory.Build.props` sets this to keep paths short.
+
+### Making a release
+Releases are packed with [Velopack](https://velopack.io). Install it with `dotnet tool install -g vpk`.
+
+```
+cd SAMRemake
+dotnet publish -c Release -r win-x86 --self-contained true -p:Version=X.Y.Z -o publish
+vpk download github --repoUrl https://github.com/cbevss/better-achievement-manager -o releases
+vpk pack --packId BetterAchievementManager --packVersion X.Y.Z --packDir publish --mainExe AchievementManager.exe --packTitle "Better Achievement Manager" --icon Assets\app.ico --runtime win-x86 -o releases
+```
+
+Running `vpk download` first lets `vpk pack` build a small delta update from the previous version.
+Then create a GitHub release tagged `vX.Y.Z` and upload everything `vpk pack` made for X.Y.Z:
+- `BetterAchievementManager-win-Setup.exe`
+- `BetterAchievementManager-win-Portable.zip`
+- the full and delta `.nupkg` files
+- `releases.win.json`, `assets.win.json` and `RELEASES`
+
+## License
+MIT, see [LICENSE](LICENSE). The code taken from the original SAM stays under its zlib license (see Credits).
 
 ## Credits
 The Steam interop (`SAMRemake/Steam`), the schema parser (`SAMRemake/Schema`), and the game-list and ownership logic
